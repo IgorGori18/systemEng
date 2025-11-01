@@ -3,6 +3,7 @@
 #include "semaphore.hpp"
 
 #include <cassert>
+#include <utility>
 
 namespace solutions {
 
@@ -23,12 +24,12 @@ class TaggedSemaphore {
     Token& operator=(const Token&) = delete;
 
     // Movable
-
-    Token(Token&& that) {
-      that.Invalidate();
+    Token(Token&& that) noexcept {
+      valid_ = that.valid_;
+      that.valid_ = false;
     }
 
-    Token& operator=(Token&& that) = delete;
+    Token& operator=(Token&&) = delete;
 
    private:
     Token() = default;
@@ -52,14 +53,16 @@ class TaggedSemaphore {
       host_.Release(std::move(token_));
     }
 
+    Guard(const Guard&) = delete;
+    Guard& operator=(const Guard&) = delete;
+
    private:
     TaggedSemaphore& host_;
     Token token_;
   };
 
  public:
-  explicit TaggedSemaphore(size_t tokens) : impl_(tokens) {
-  }
+  explicit TaggedSemaphore(size_t tokens) : impl_(tokens) {}
 
   Token Acquire() {
     impl_.Acquire();
