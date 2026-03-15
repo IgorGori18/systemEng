@@ -1,7 +1,6 @@
 #pragma once
 
 #include "semaphore.hpp"
-
 #include <cassert>
 
 namespace solutions {
@@ -9,7 +8,6 @@ namespace solutions {
 template <typename Tag>
 class TaggedSemaphore {
  public:
-  // No affine types in C++ =(
   class Token {
     friend class TaggedSemaphore;
 
@@ -18,17 +16,15 @@ class TaggedSemaphore {
       assert(!valid_);
     }
 
-    // Non-copyable
     Token(const Token&) = delete;
     Token& operator=(const Token&) = delete;
 
-    // Movable
-
-    Token(Token&& that) {
-      that.Invalidate();
+    Token(Token&& that) noexcept {
+      valid_ = that.valid_;
+      that.valid_ = false;
     }
 
-    Token& operator=(Token&& that) = delete;
+    Token& operator=(Token&&) = delete;
 
    private:
     Token() = default;
@@ -45,8 +41,7 @@ class TaggedSemaphore {
   class Guard {
    public:
     explicit Guard(TaggedSemaphore& host)
-        : host_(host), token_(host_.Acquire()) {
-    }
+        : host_(host), token_(host_.Acquire()) {}
 
     ~Guard() {
       host_.Release(std::move(token_));
@@ -58,8 +53,7 @@ class TaggedSemaphore {
   };
 
  public:
-  explicit TaggedSemaphore(size_t tokens) : impl_(tokens) {
-  }
+  explicit TaggedSemaphore(size_t tokens) : impl_(tokens) {}
 
   Token Acquire() {
     impl_.Acquire();
@@ -69,10 +63,6 @@ class TaggedSemaphore {
   void Release(Token&& token) {
     impl_.Release();
     token.Invalidate();
-  }
-
-  Guard MakeGuard() {
-    return Guard{*this};
   }
 
  private:

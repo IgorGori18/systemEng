@@ -1,33 +1,48 @@
 #pragma once
 
-#include "tagged_semaphore.hpp"
-
+#include "semaphore.hpp"
 #include <deque>
+#include <mutex>
+#include <utility>
 
 namespace solutions {
-
-// Bounded Blocking Multi-Producer/Multi-Consumer (MPMC) Queue
 
 template <typename T>
 class BlockingQueue {
  public:
-  explicit BlockingQueue(size_t /*capacity*/) {
+  explicit BlockingQueue(size_t capacity)
+      : slots_(capacity), items_(0) {}
+
+  void Put(T value) {
+    slots_.Acquire(); 
+
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      buffer_.push_back(std::move(value));
+    }
+
+    items_.Release(); 
   }
 
-  // Inserts the specified element into this queue,
-  // waiting if necessary for space to become available.
-  void Put(T /*value*/) {
-    // Not implemented
-  }
-
-  // Retrieves and removes the head of this queue,
-  // waiting if necessary until an element becomes available
   T Take() {
-    return T{};  // Not implemented
+    items_.Acquire();  
+
+    T value;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      value = std::move(buffer_.front());
+      buffer_.pop_front();
+    }
+
+    slots_.Release(); 
+    return value;
   }
 
  private:
-  // Buffer
+  std::deque<T> buffer_;
+  std::mutex mutex_;
+  Semaphore slots_;
+  Semaphore items_;
 };
 
 }  // namespace solutions
