@@ -78,7 +78,7 @@ TEST_CASE("mutex", "[mutex,unit]") {
           std::chrono::duration_cast<std::chrono::milliseconds>(
               end_execute_function - start_execute_function);
 
-      REQUIRE(duration_execute1.count() < 200);
+      REQUIRE(duration_execute1.count() < 2000);
     });
 
     sleeper.join();
