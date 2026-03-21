@@ -5,10 +5,9 @@
 #include <mutex>
 #include <chrono>
 
-#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch.hpp>
 
 using namespace std::chrono_literals;
-using std::thread;
 
 namespace {
 class Event {
@@ -74,7 +73,9 @@ TEST_CASE("notify one", "[condvar,unit]") {
 
     thread waiter([&]() {
       {
+        twist::test::util::ThreadCPUTimer cpu_timer;
         pass.Await();
+        REQUIRE(cpu_timer.Elapsed() < 200ms);
       }
       passed = true;
     });
