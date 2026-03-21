@@ -57,3 +57,59 @@
 1. сборка проекта осуществляется через `CMake`.
 
 Ведение проекта осуществляется поэтапно, т.е. не все выше описанные требования должны сразу выполняться.
+
+## Текущее состояние реализации
+
+- Реализован драйвер `mycpufs` на `libfuse3` (`src/main.cpp`).
+- Количество `unitN` задается через `--units=<N>` при запуске.
+- Поддержаны устройства:
+  - `/ctrl`
+  - `/unitX/lram`
+  - `/unitX/pram`
+- Запись в `/ctrl` ставит юнит в очередь выполнения.
+- Чтение `/ctrl` возвращает список обработанных юнитов (`<id>\n`) и запускает их `pram` над `lram`.
+- Поддержан mini-ISA для `pram` в формате:
+  - `[<out>]add|sub|mul|div|mod(<in0>,<in1>,...)`
+  - типы: `i8,u8,i16,u16,i32,u32,f32`
+  - аргумент: `<type>:<begin>[:<end>]`
+
+## Сборка
+
+```bash
+cmake -S . -B build
+cmake --build build -j
+```
+
+`mycpufs` собирается при наличии `fuse3>=3.2`.
+
+## Запуск
+
+```bash
+mkdir -p /tmp/mycpu-mnt
+./build/tasks/filesystem/fuse/mycpufs --units=4 /tmp/mycpu-mnt -f
+```
+
+## Тесты
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+- Unit-тесты: `tests/unit.cpp` (Catch2)
+- Integration-тесты: `integration/tree-test.sh`, `integration/device-test.sh` (добавляются в CTest, если найден fuse3)
+
+## Документация (Doxygen)
+
+```bash
+cmake --build build --target fuse-docs
+```
+
+HTML: `build/tasks/filesystem/fuse/docs/html/index.html`
+
+## Пакет
+
+```bash
+cmake --build build --target package
+```
+
+Генерируются пакеты `TGZ` и `ZIP` через `CPack`.

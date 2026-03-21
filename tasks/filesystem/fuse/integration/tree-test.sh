@@ -4,10 +4,19 @@ source $(dirname ${BASH_SOURCE[0]})/assert.sh
 PROG=`realpath $1`
 UNITSNUM=${UNITSNUM:-17}
 MNTDIR=`mktemp -d`
+export PATH="/Library/Filesystems/macfuse.fs/Contents/Resources:$PATH"
+
+unmount_dir() {
+    if command -v fusermount >/dev/null 2>&1; then
+        fusermount -u "$1"
+    else
+        umount "$1"
+    fi
+}
 
 cleanup() {
     echo Remove mountpoint $MNTDIR
-    fusermount -u $MNTDIR || (echo "Trying sudo..."; sudo fusermount -u $MNTDIR && echo DONE)
+    unmount_dir "$MNTDIR" || (echo "Trying sudo..."; sudo fusermount -u "$MNTDIR" || sudo umount "$MNTDIR")
     rmdir $MNTDIR
 }
 
