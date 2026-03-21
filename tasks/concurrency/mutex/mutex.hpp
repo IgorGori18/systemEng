@@ -33,7 +33,8 @@ class Mutex {
       locked_.notify_one();
     }
   }
-
+  void lock() { Lock(); }
+  void unlock() { Unlock(); }
  private:
   std::atomic<uint32_t> locked_{0};
   std::atomic<uint32_t> waiters_{0};

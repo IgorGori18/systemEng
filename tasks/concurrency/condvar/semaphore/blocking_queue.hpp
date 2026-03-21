@@ -1,8 +1,9 @@
 #pragma once
 
 #include "semaphore.hpp"
+#include "../../mutex/mutex.hpp"
+
 #include <deque>
-#include <mutex>
 #include <utility>
 
 namespace solutions {
@@ -14,33 +15,33 @@ class BlockingQueue {
       : slots_(capacity), items_(0) {}
 
   void Put(T value) {
-    slots_.Acquire(); 
+    slots_.Acquire();
 
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::lock_guard<stdlike::Mutex> lock(mutex_);
       buffer_.push_back(std::move(value));
     }
 
-    items_.Release(); 
+    items_.Release();
   }
 
   T Take() {
-    items_.Acquire();  
+    items_.Acquire();
 
     T value;
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::lock_guard<stdlike::Mutex> lock(mutex_);
       value = std::move(buffer_.front());
       buffer_.pop_front();
     }
 
-    slots_.Release(); 
+    slots_.Release();
     return value;
   }
 
  private:
   std::deque<T> buffer_;
-  std::mutex mutex_;
+  stdlike::Mutex mutex_;
   Semaphore slots_;
   Semaphore items_;
 };

@@ -1,8 +1,9 @@
 #pragma once
 
-#include <mutex>
 #include <condition_variable>
 #include <cstddef>
+
+#include "../../mutex/mutex.hpp"
 
 namespace solutions {
 
@@ -11,14 +12,14 @@ class Semaphore {
   explicit Semaphore(size_t initial) : count_(initial) {}
 
   void Acquire() {
-    std::unique_lock<std::mutex> lock(mutex_);
-    cv_.wait(lock, [&]{ return count_ > 0; });
+    std::unique_lock<stdlike::Mutex> lock(mutex_);
+    cv_.wait(lock, [&] { return count_ > 0; });
     --count_;
   }
 
   void Release() {
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::lock_guard<stdlike::Mutex> lock(mutex_);
       ++count_;
     }
     cv_.notify_one();
@@ -26,8 +27,8 @@ class Semaphore {
 
  private:
   size_t count_;
-  std::mutex mutex_;
-  std::condition_variable cv_;
+  stdlike::Mutex mutex_;
+  std::condition_variable_any cv_;
 };
 
 }  // namespace solutions
