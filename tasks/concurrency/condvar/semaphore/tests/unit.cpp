@@ -1,4 +1,4 @@
-#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch.hpp>
 
 #include "semaphore.hpp"
 #include "blocking_queue.hpp"
@@ -8,10 +8,7 @@
 #include <deque>
 #include <chrono>
 #include <string>
-#include <random>
 
-using namespace std::chrono_literals;
-using std::thread;
 TEST_CASE("Semaphore", "[semaphore,unit]") {
   SECTION("non blocking") {
     solutions::Semaphore semaphore(2);
@@ -131,9 +128,9 @@ TEST_CASE("Blocking Queue", "[semaphore,unit]") {
     // Consumer
 
     for (int i = 0; i < kItems; ++i) {
-      REQUIRE(i == queue.Take());
+      REQIURE(i == queue.Take());
     }
-    REQUIRE(-1 == queue.Take());
+    REQIURE(-1 == queue.Take());
 
     producer.join();
   }
@@ -181,7 +178,7 @@ TEST_CASE("Blocking Queue", "[semaphore,unit]") {
 
     for (size_t i = 0; i < kThreads; ++i) {
       threads.emplace_back([&]() {
-        std::this_thread::sleep_for(std::chrono::milliseconds(dist(rng)));
+        std::this_thread::sleep_for(dist(rng));
 
         REQUIRE(-1 == queue.Take());
         queue.Put(-1);

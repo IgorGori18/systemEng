@@ -2,8 +2,7 @@
 
 #include <chrono>
 
-#include <catch2/catch_test_macros.hpp>
-#include <thread>   
+#include <catch2/catch.hpp>
 
 using namespace std::chrono_literals;
 
@@ -40,12 +39,12 @@ TEST_CASE("mutex", "[mutex,unit]") {
     std::thread locker([&]() {
       mutex.Lock();
       cs = true;
-      std::this_thread::sleep_for(3s);
+      sleep_for(3s);
       cs = false;
       mutex.Unlock();
     });
 
-    std::this_thread::sleep_for(1s);
+    sleep_for(1s);
     mutex.Lock();
     REQUIRE(!cs);
     mutex.Unlock();
@@ -61,7 +60,7 @@ TEST_CASE("mutex", "[mutex,unit]") {
 
     std::thread sleeper([&]() {
       mutex.Lock();
-      std::this_thread::sleep_for(3s);
+      sleep_for(3s);
       mutex.Unlock();
     });
 
@@ -78,10 +77,9 @@ TEST_CASE("mutex", "[mutex,unit]") {
           std::chrono::duration_cast<std::chrono::milliseconds>(
               end_execute_function - start_execute_function);
 
-      REQUIRE(duration_execute1.count() < 2000);
+      REQUIRE(duration_execute1.count() < 200);
     });
 
     sleeper.join();
     waiter.join();
   }
-}
